@@ -1,32 +1,37 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Wings))]
+[RequireComponent(typeof(PlayerStatus))]
 public class PlayerController : MonoBehaviour
 {
     #region Fields
-    [SerializeField] private float moveSpeed = 5f;
-    [SerializeField] private float jumpForce = 9.5f;
+    [Header("Movement")]
+    [SerializeField,Min(0f)] private float moveSpeed = 5f;
+    [SerializeField,Min(0f)] private float jumpForce = 9.5f;
 
+    [Header("Ground Check")]
     [SerializeField] private Transform groundCheck;
-    [SerializeField] private float groundCheckWidth = 0.8f;
-    [SerializeField] private float groundCheckHeight = 0.2f;
+    [SerializeField,Min(0.01f)] private float groundCheckWidth = 0.8f;
+    [SerializeField, Min(0.01f)] private float groundCheckHeight = 0.2f;
     [SerializeField] private LayerMask groundLayer;
 
+    [Header("References")]
     [SerializeField] private Wings wings;
-    [SerializeField] private PlayerStatus status;
-
+    [SerializeField] private PlayerStatus playerStatus;
+    [SerializeField] private SpriteRenderer sprite;
+    [SerializeField] private bool spriteFlip;
     #endregion
 
 
 
-    #region Private variables
+    #region Properties
     private Rigidbody2D rb;
-
     private float horizontalInput;
     private bool isGrounded;
     private bool jumpRequested;
     private bool jumpHeld;
-
     #endregion
 
 
@@ -35,8 +40,14 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
 
-        if (status == null)
-            status = GetComponent<PlayerStatus>();
+        if (wings == null)
+            wings = GetComponent<Wings>();
+
+        if (playerStatus == null)
+            playerStatus = GetComponent<PlayerStatus>();
+
+        if (sprite == null)
+            sprite = GetComponentInChildren<SpriteRenderer>();
     }
 
     private void Update()
@@ -69,20 +80,15 @@ public class PlayerController : MonoBehaviour
 
 
         if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed)
-        {
             horizontalInput = -1f;
-        }
-        else if(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
-        {
-            horizontalInput = 1f;
-        }
 
+        else if(keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed)
+            horizontalInput = 1f;
+        
         jumpHeld = keyboard.spaceKey.isPressed;
 
         if (keyboard.spaceKey.wasPressedThisFrame)
-        {
             jumpRequested = true;
-        }
     }
 
     private void CheckGround()
@@ -92,40 +98,35 @@ public class PlayerController : MonoBehaviour
 
     private void Move()
     {
-        float speed;
+        bool stunned = playerStatus != null && playerStatus.IsStunned;
+        float movementMultiplier = playerStatus != null ? playerStatus.MovMultiplier : 1f;
 
-        if (status != null && status.IsStunned)
-            speed = 0f;
-        else
-        {
-            float movementRalent = status != null ? status.MovRalent : wings.MovRalent;
-            speed = moveSpeed * movementRalent;
-        }
-
-        rb.linearVelocity = new Vector2(horizontalInput * speed, rb.linearVelocity.y);
+        float currentSpeed = stunned ? 0f : moveSpeed * movementMultiplier;
+        rb.linearVelocity = new Vector2(horizontalInput * currentSpeed, rb.linearVelocity.y);
     }
 
     private void SpriteFlip()
     {
-        if (horizontalInput > 0)
-        {
-            transform.localScale = new Vector2(-1f, 1f);
-        }
-        else if (horizontalInput < 0)
-        {
-            transform.localScale = new Vector2(1f, 1f);
-        }
+        if (sprite == null || Mathf.Approximately(horizontalInput, 0f))
+            return;
+
+        sprite.flipX = spriteFlip ? horizontalInput > 0f : horizontalInput < 0f;
     }
 
     private void Jump()
     {
-        bool canJump = status == null || !status.IsStunned;
+        bool canJump = playerStatus == null || !playerStatus.IsStunned;
 
         if(canJump && jumpRequested && isGrounded)
-        {
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, jumpForce);
-        }
+
         jumpRequested = false;
+    }
+
+    private void OnDisable()
+    {
+        if (wings != null)
+            wings.StopFlying();
     }
 
     private void OnDrawGizmosSelected()
@@ -134,7 +135,6 @@ public class PlayerController : MonoBehaviour
             return;
 
         Gizmos.color = Color.green;
-
         Gizmos.DrawWireCube(groundCheck.position, new Vector3(groundCheckWidth, groundCheckHeight, 0f));
     }
     #endregion

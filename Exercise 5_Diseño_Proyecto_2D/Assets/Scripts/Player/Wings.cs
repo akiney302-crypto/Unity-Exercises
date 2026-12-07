@@ -1,75 +1,86 @@
+using System;
 using UnityEngine;
 
 
 [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(PlayerEnergy))]
 [RequireComponent(typeof(PlayerStatus))]
 
 public class Wings : MonoBehaviour
 {
-    #region Properties
-    public float Energy { get; set; }
-    public bool IsFlying { get; set; }
-    public bool IsStunned => _status != null && _status.IsStunned;
-    public bool IsWet => _status != null && _status.IsWet;
-
-    public float MovRalent => _status != null ? _status.MovRalent : 1f;
-    #endregion
+    public event Action<bool> FlightChanged;
 
     #region Fields
-    [SerializeField] private float _maxEnergy = 100f;
-    [SerializeField] private float _energyFlyingRate = 20f;
-    [SerializeField] private float _energyRegenerationRate = 10f;
-    [SerializeField] private float _flyForce = 12f;
-    [SerializeField] private float _maxFlySpeed = 5f;
-    [SerializeField] private float _wetMassMultiplier = 1.5f;
+    [Header("References")]
+    [SerializeField] private PlayerEnergy playerEnergy;
+    [SerializeField] private PlayerStatus playerStatus;
 
+    [Header("Flight")]
+    [SerializeField,Min(0f)] private float _energyFlyingRate = 20f;
+    [SerializeField, Min(0f)] private float _flyForce = 12f;
+    [SerializeField, Min(0f)] private float _maxFlySpeed = 5f;
+
+    [Header("Wet Effect")]
+    [SerializeField, Min(1f)] private float _wetMassMultiplier = 1.5f;
+    #endregion
+
+    #region Properties
     private Rigidbody2D rb;
-    private PlayerStatus _status;
     private bool _isGrounded;
     private float _baseMass;
+
+    public bool IsFlying { get; set; }
     #endregion
 
     #region Unity Callbacks
     private void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
-        _status = GetComponent<PlayerStatus>();
 
-        Energy = _maxEnergy;
+        if (playerEnergy == null)
+            playerEnergy = GetComponent<PlayerEnergy>();
+
+        if (playerStatus == null)
+            playerStatus = GetComponent<PlayerStatus>();
+
+
         _baseMass = rb.mass;
     }
 
     private void OnEnable()
     {
-        _status = GetComponent<PlayerStatus>();
 
-        if (_status != null)
-        {
-            _status.StunChanged += HandleStunChanged;
-            _status.WetChanged += HandleWetChanged;
-        }
+        if (playerStatus == null)
+            return;
+
+        playerStatus.StunChanged += HandleStunChanged;
+        playerStatus.WetChanged += HandleWetChanged;
+        HandleWetChanged(playerStatus.IsWet);
+
+        if (playerStatus.IsStunned)
+            SetFlying(false);
     }
 
     private void OnDisable()
     {
-        if (_status != null)
-        {
-            _status.StunChanged -= HandleStunChanged;
-            _status.WetChanged -= HandleWetChanged;
-        }
+        SetFlying(false);
+        if (playerStatus == null)
+            return;
+
+        playerStatus.StunChanged -= HandleStunChanged;
+        playerStatus.WetChanged -= HandleWetChanged;
     }
 
     private void FixedUpdate()
     {
-        if (_isGrounded)
+        if (_isGrounded||(playerStatus!=null&&playerStatus.IsStunned))
         {
-            StopFlying();
-            Regenerate(_energyRegenerationRate * Time.fixedDeltaTime);
+            SetFlying(false);
             return;
         }
 
         if (IsFlying)
-            Fly();
+            ApplyFlight();
         
     }
     #endregion
@@ -78,73 +89,55 @@ public class Wings : MonoBehaviour
     public void SetFlightRequested(bool requested, bool grounded)
     {
         _isGrounded = grounded;
-        if (IsStunned)
-        {
-            StopFlying();
-            return;
-        }
-        IsFlying = requested && !_isGrounded && Energy > 0f && !IsStunned;
+        bool canFly = requested && !_isGrounded && playerEnergy !=null&&playerEnergy.CurrentEnergy>0f && (playerStatus==null||!playerStatus.IsStunned);
+
+        SetFlying(canFly);
     }
 
-    public void FlyUp()
-    {
-        IsFlying = true;
-
-    }
 
     public void StopFlying()
     {
-        IsFlying = false;
-    }
-
-    public void Stun(float duration)
-    {
-        _status?.Stun(duration);
-    }
-
-    public void Wet(float duration)
-    {
-        _status?.Wet(duration);
-    }
-
-    public void RemoveWet()
-    {
-        _status?.RemoveWet();
-    }
-
-    public void Regenerate(float energy)
-    {
-        Energy += energy;
-        Energy = Mathf.Clamp(Energy, 0, _maxEnergy);
+        SetFlying(false);
     }
     #endregion
 
     #region Private Methods
-    private void Fly()
+    private void ApplyFlight()
     {
-        if (Energy <= 0f)
+        float energyCost = _energyFlyingRate * Time.fixedDeltaTime;
+
+        if (playerEnergy == null || !playerEnergy.TrySpendEnergy(energyCost))
         {
-            StopFlying();
+            SetFlying(false);
             return;
         }
 
         rb.AddForce(Vector2.up * _flyForce * rb.mass, ForceMode2D.Force);
 
-        if(rb.linearVelocity.y > _maxFlySpeed)        
+        if (rb.linearVelocity.y > _maxFlySpeed)
             rb.linearVelocity = new Vector2(rb.linearVelocity.x, _maxFlySpeed);
+    }
+    private void SetFlying(bool value)
+    {
+        if (IsFlying == value)
+            return;
 
-        Energy -= _energyFlyingRate * Time.fixedDeltaTime;
+        IsFlying = value;
+        FlightChanged?.Invoke(IsFlying);
     }
 
-    private void HandleStunChanged(bool stunned)
+    private void HandleStunChanged(bool isStunned)
     {
-        if (stunned)
-            StopFlying();
+        if (isStunned)
+            SetFlying(false);
     }
 
-    private void HandleWetChanged(bool wet)
+    private void HandleWetChanged(bool isWet)
     {
-        rb.mass = wet ? _baseMass * _wetMassMultiplier : _baseMass;
+        if (rb == null)
+            return;
+
+        rb.mass = isWet ? _baseMass * _wetMassMultiplier : _baseMass;
     }
     #endregion  
 }

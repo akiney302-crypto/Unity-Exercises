@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Animator))]
     
@@ -6,6 +7,7 @@ public class AnimatorController : MonoBehaviour
 
 {
     #region Fields
+    [Header("References")]
     [SerializeField] private Wings _wings;
     private Animator _anim;
     #endregion

@@ -1,4 +1,6 @@
 using UnityEngine;
+using UnityEngine.Serialization;
+
 
 public class Item : MonoBehaviour, IRecolectable
 {   
@@ -17,25 +19,29 @@ public class Item : MonoBehaviour, IRecolectable
     #endregion
 
     #region Fields
-    [SerializeField] private GameObject _particles;
+    [Header("Collection Effect")]
+    [SerializeField] private GameObject particlesPrefab;
+
+    private bool hasBeenCollected;
     #endregion
 
     #region Unity Callbacks    
     #endregion
 
     #region Public Methods    
-    public void Recolected()
+    public virtual void Collected()
     {
-        Destroy(gameObject);
-        CreateParticles();        
+        if (hasBeenCollected)
+            return;
+
+        hasBeenCollected = true;
+
+        if (particlesPrefab != null)
+            Instantiate(particlesPrefab, transform.position, Quaternion.identity);
+            
+        Destroy(gameObject);      
     }
     #endregion
 
-    #region Private Methods
-    private void CreateParticles()
-    {
-        Instantiate(_particles, transform.position, Quaternion.identity);
-    }
-    #endregion
 
 }

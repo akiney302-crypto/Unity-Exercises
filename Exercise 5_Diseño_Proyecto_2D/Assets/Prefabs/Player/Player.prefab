@@ -41,6 +41,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1686181778082469}
   - component: {fileID: 162170098101415912}
+  - component: {fileID: 3035700961243925168}
   - component: {fileID: 5231620309724397073}
   - component: {fileID: 1156670331142625955}
   - component: {fileID: 6760818601111640950}
@@ -92,7 +93,23 @@ MonoBehaviour:
     serializedVersion: 2
     m_Bits: 72
   wings: {fileID: 1156670331142625955}
-  status: {fileID: 5231620309724397073}
+  playerStatus: {fileID: 5231620309724397073}
+  sprite: {fileID: 9061490147256869304}
+  spriteFlip: 1
+--- !u!114 &3035700961243925168
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7117152873669719461}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7210863f2bafe345a138c513f492447, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerEnergy
+  maxEnergy: 100
+  startingEnergy: 100
 --- !u!114 &5231620309724397073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -117,9 +134,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 954a40b0fcfd6534bb63c51a78594897, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Wings
-  _maxEnergy: 100
+  playerEnergy: {fileID: 3035700961243925168}
+  playerStatus: {fileID: 5231620309724397073}
   _energyFlyingRate: 10
-  _energyRegenerationRate: 8
   _flyForce: 40
   _maxFlySpeed: 7
   _wetMassMultiplier: 1.5
@@ -267,7 +284,7 @@ Animator:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7117152873669719461}
-  m_Enabled: 1
+  m_Enabled: 0
   m_Avatar: {fileID: 0}
   m_Controller: {fileID: 0}
   m_CullingMode: 0
