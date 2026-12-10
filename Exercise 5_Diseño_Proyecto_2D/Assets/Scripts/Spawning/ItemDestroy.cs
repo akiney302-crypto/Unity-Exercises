@@ -3,12 +3,12 @@ using UnityEngine;
 [RequireComponent(typeof(Collider2D))]
 public class ItemDestroy : MonoBehaviour
 {
-    private Collider2D triggerCollider;
+    private Collider2D _triggerCollider;
 
     private void Awake()
     {
-        triggerCollider = GetComponent<Collider2D>();
-        triggerCollider.isTrigger = true;
+        _triggerCollider = GetComponent<Collider2D>();
+        _triggerCollider.isTrigger = true;
     }
 
     private void OnTriggerEnter2D(Collider2D other)

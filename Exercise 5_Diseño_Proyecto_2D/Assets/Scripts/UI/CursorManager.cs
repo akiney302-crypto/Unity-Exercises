@@ -3,9 +3,9 @@ using UnityEngine;
 public class CursorManager : MonoBehaviour
 {
     [Header("Cursor")]
-    [SerializeField] private Texture2D cursorTexture;
-    [SerializeField] private Vector2 hotSpot = Vector2.zero;
-    [SerializeField] private CursorMode cursorMode = CursorMode.Auto;
+    [SerializeField] private Texture2D _cursorTexture;
+    [SerializeField] private Vector2 _hotSpot = Vector2.zero;
+    [SerializeField] private CursorMode _cursorMode = CursorMode.Auto;
 
     private void Awake()
     {
@@ -23,17 +23,17 @@ public class CursorManager : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        if (cursorTexture == null)
+        if (_cursorTexture == null)
         {
-            Cursor.SetCursor(null, Vector2.zero, cursorMode);
+            Cursor.SetCursor(null, Vector2.zero, _cursorMode);
             return;
         }
 
-        Cursor.SetCursor(cursorTexture, hotSpot, cursorMode);
+        Cursor.SetCursor(_cursorTexture, _hotSpot, _cursorMode);
     }
 
     public void UseDefaultCursor()
     {
-        Cursor.SetCursor(null, Vector2.zero, cursorMode);
+        Cursor.SetCursor(null, Vector2.zero, _cursorMode);
     }
 }

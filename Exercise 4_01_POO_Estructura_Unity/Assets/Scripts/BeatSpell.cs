@@ -2,32 +2,39 @@ using UnityEngine;
 
 public class BeatSpell : MonoBehaviour
 {
-    [SerializeField] private DanceTarget target;
-    [SerializeField] private float cooldown = 1f;
-    public int power = 1;
-    private float cooldownTimer = 0f;
+    #region Fields
+    [Header("Spell")]
+    [SerializeField] private DanceTarget _target;
+    [SerializeField] private float _cooldown = 1f;
+    [SerializeField] private int _power = 1;
+    private float _cooldownTimer;
+    #endregion
 
+    #region Unity Callbacks
     private void Update()
     {
-        cooldownTimer = Mathf.Max(0f, cooldownTimer - Time.deltaTime);
+        _cooldownTimer = Mathf.Max(0f, _cooldownTimer - Time.deltaTime);
     }
+    #endregion
 
+    #region Public Methods
     public bool Cast()
     {
-        if (target == null)
+        if (_target == null)
         {
             Debug.LogWarning("BeatSpell: falta asignar Target.");
             return false;
         }
 
-        if (cooldownTimer > 0f)
+        if (_cooldownTimer > 0f)
         {
             Debug.Log("BeatSpell: en cooldown.");
             return false;
         }
 
-        target.ReceiveBeat(power);
-        cooldownTimer = cooldown;
-        return true;        
+        _target.ReceiveBeat(_power);
+        _cooldownTimer = _cooldown;
+        return true;
     }
+    #endregion
 }

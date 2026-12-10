@@ -1,0 +1,10 @@
+{
+    "dotnet.defaultSolution": "Exercise 5_Prácticas_Programación_Git.slnx",
+    "[csharp]": {
+        "editor.defaultFormatter": "ms-dotnettools.csharp",
+        "editor.formatOnSave": true,
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "explicit"
+        }
+    }
+}

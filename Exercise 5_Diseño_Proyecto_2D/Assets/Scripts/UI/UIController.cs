@@ -1,7 +1,6 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.Serialization;
 
 public class UIController : MonoBehaviour
 {
@@ -17,7 +16,7 @@ public class UIController : MonoBehaviour
     #endregion
 
     #region Properties
-    private int lastDisplayedAltitude = int.MinValue;
+    private int _lastDisplayedAltitude = int.MinValue;
     #endregion
 
     #region Unity Callbacks
@@ -67,9 +66,9 @@ public class UIController : MonoBehaviour
 
         int currentAltitude = Mathf.FloorToInt(_playerTransform.position.y);
 
-        if (currentAltitude == lastDisplayedAltitude)
+        if (currentAltitude == _lastDisplayedAltitude)
             return;
-        lastDisplayedAltitude = currentAltitude;
+        _lastDisplayedAltitude = currentAltitude;
         _altitudeText.text = $"Altura: {currentAltitude}";
     }
     #endregion

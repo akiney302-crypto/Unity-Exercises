@@ -1,9 +1,7 @@
 using UnityEngine;
-using UnityEngine.Serialization;
-
 
 public class Item : MonoBehaviour, IRecolectable
-{   
+{
     #region Enums
     public enum ItemType
     {
@@ -20,28 +18,23 @@ public class Item : MonoBehaviour, IRecolectable
 
     #region Fields
     [Header("Collection Effect")]
-    [SerializeField] private GameObject particlesPrefab;
+    [SerializeField] private GameObject _particlesPrefab;
 
-    private bool hasBeenCollected;
+    private bool _hasBeenCollected;
     #endregion
 
-    #region Unity Callbacks    
-    #endregion
-
-    #region Public Methods    
+    #region Public Methods
     public virtual void Collected()
     {
-        if (hasBeenCollected)
+        if (_hasBeenCollected)
             return;
 
-        hasBeenCollected = true;
+        _hasBeenCollected = true;
 
-        if (particlesPrefab != null)
-            Instantiate(particlesPrefab, transform.position, Quaternion.identity);
-            
-        Destroy(gameObject);      
+        if (_particlesPrefab != null)
+            Instantiate(_particlesPrefab, transform.position, Quaternion.identity);
+
+        Destroy(gameObject);
     }
     #endregion
-
-
 }

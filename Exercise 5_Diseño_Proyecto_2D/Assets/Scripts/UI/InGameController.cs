@@ -5,19 +5,19 @@ using UnityEngine.SceneManagement;
 public class InGameController : MonoBehaviour
 {
     [Header("Pause Menu")]
-    [SerializeField] private GameObject pausePanel;
+    [SerializeField] private GameObject _pausePanel;
 
     public bool IsPaused { get; private set; }
-
 
     #region Unity Callbacks
     private void Start()
     {
-        if (pausePanel != null)
-            pausePanel.SetActive(false);
+        if (_pausePanel != null)
+            _pausePanel.SetActive(false);
 
         ResumeGame();
     }
+
     private void Update()
     {
         if (Input.GetKeyUp(KeyCode.Escape))
@@ -38,8 +38,8 @@ public class InGameController : MonoBehaviour
         IsPaused = true;
         Time.timeScale = 0f;
 
-        if (pausePanel != null)
-            pausePanel.SetActive(true);
+        if (_pausePanel != null)
+            _pausePanel.SetActive(true);
     }
 
     public void ResumeGame()
@@ -47,8 +47,8 @@ public class InGameController : MonoBehaviour
         IsPaused = false;
         Time.timeScale = 1f;
 
-        if (pausePanel != null)
-            pausePanel.SetActive(false);
+        if (_pausePanel != null)
+            _pausePanel.SetActive(false);
     }
 
     public void ReturnToMainMenu()

@@ -1,0 +1,7 @@
+{
+    "dotnet.defaultSolution": "Exercise 5_Prácticas_Físicas.slnx",
+    "[csharp]": {
+        "editor.defaultFormatter": "ms-dotnettools.csharp",
+        "editor.formatOnSave": true
+    }
+}

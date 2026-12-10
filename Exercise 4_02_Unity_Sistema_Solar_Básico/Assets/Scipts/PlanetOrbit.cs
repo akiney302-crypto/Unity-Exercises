@@ -7,75 +7,75 @@ public class PlanetOrbit : MonoBehaviour
     private const float UnityUnitsPerAU = 12f;
 
     [Header("Referencias")]
-    [SerializeField] private Transform sun;
+    [SerializeField] private Transform _sun;
 
     [Header("Datos orbitales")]
     [Min(0f)]
-    [SerializeField] private float semiMajorAxisAU = 1f;
+    [SerializeField] private float _semiMajorAxisAU = 1f;
 
     [Range(0f, 0.99f)]
-    [SerializeField] private float eccentricity = 0.0167f;
+    [SerializeField] private float _eccentricity = 0.0167f;
 
     [Min(0f)]
-    [SerializeField] private float orbitalPeriodDays = 365.26f;
+    [SerializeField] private float _orbitalPeriodDays = 365.26f;
 
-    [SerializeField] private float inclinationDegrees = 0f;
-    [SerializeField] private float startingMeanAnomalyDegrees = 0f;
+    [SerializeField] private float _inclinationDegrees;
+    [SerializeField] private float _startingMeanAnomalyDegrees;
 
     [Header("Velocidad de simulacion")]
-    [SerializeField] private float simulatedDaysPerSecond = 1f;
+    [SerializeField] private float _simulatedDaysPerSecond = 1f;
 
-    private double elapsedDays;
+    private double _elapsedDays;
 
     private void Update()
     {
-        if (sun == null ||
-            orbitalPeriodDays <= 0f ||
-            semiMajorAxisAU <= 0f)
+        if (_sun == null ||
+            _orbitalPeriodDays <= 0f ||
+            _semiMajorAxisAU <= 0f)
         {
             return;
         }
 
-        elapsedDays += Time.deltaTime * simulatedDaysPerSecond;
+        _elapsedDays += Time.deltaTime * _simulatedDaysPerSecond;
 
         // Convertir AU a unidades de Unity.
-        float a = semiMajorAxisAU * UnityUnitsPerAU;
+        float a = _semiMajorAxisAU * UnityUnitsPerAU;
 
         // Anomalia media.
-        double meanMotion = 2.0 * System.Math.PI / orbitalPeriodDays;
+        double meanMotion = 2.0 * System.Math.PI / _orbitalPeriodDays;
 
-        float M = Mathf.Repeat(
-            startingMeanAnomalyDegrees * Mathf.Deg2Rad
-            + (float)(meanMotion * elapsedDays),
+        float meanAnomaly = Mathf.Repeat(
+            _startingMeanAnomalyDegrees * Mathf.Deg2Rad
+            + (float)(meanMotion * _elapsedDays),
             2f * Mathf.PI
         );
 
         // Resolver la ecuacion de Kepler.
-        float E = M;
+        float eccentricAnomaly = meanAnomaly;
 
         for (int i = 0; i < 8; i++)
         {
-            float f = E - eccentricity * Mathf.Sin(E) - M;
-            float fp = 1f - eccentricity * Mathf.Cos(E);
+            float f = eccentricAnomaly - _eccentricity * Mathf.Sin(eccentricAnomaly) - meanAnomaly;
+            float fp = 1f - _eccentricity * Mathf.Cos(eccentricAnomaly);
 
-            E -= f / fp;
+            eccentricAnomaly -= f / fp;
         }
 
         // Posicion en el plano orbital.
-        float x = a * (Mathf.Cos(E) - eccentricity);
+        float x = a * (Mathf.Cos(eccentricAnomaly) - _eccentricity);
 
         float z = a * Mathf.Sqrt(
-            1f - eccentricity * eccentricity
-        ) * Mathf.Sin(E);
+            1f - _eccentricity * _eccentricity
+        ) * Mathf.Sin(eccentricAnomaly);
 
         Vector3 position = new Vector3(x, 0f, z);
 
         // Aplicar inclinacion orbital.
         position = Quaternion.Euler(
-            inclinationDegrees, 0f, 0f
+            _inclinationDegrees, 0f, 0f
         ) * position;
 
         // Cada planeta se posiciona respecto al Sol.
-        transform.position = sun.position + position;
+        transform.position = _sun.position + position;
     }
 }

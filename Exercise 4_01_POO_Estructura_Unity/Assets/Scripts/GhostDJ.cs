@@ -3,42 +3,49 @@ using UnityEngine.InputSystem;
 
 public class GhostDJ : MonoBehaviour
 {
-    [SerializeField] private BeatSpell selectedBeat;
-    public float energy = 30f;
-    private int combo;
+    #region Fields
+    [Header("Beat")]
+    [SerializeField] private BeatSpell _selectedBeat;
 
-    public void Update()
+    [Header("Energy")]
+    [SerializeField] private float _energy = 30f;
+    private int _combo;
+    #endregion
+
+    #region Unity Callbacks
+    private void Update()
     {
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame)
             PerformBeat();
     }
 
+    private void OnGUI()
+    {
+        GUI.Label(new Rect(20, 20, 380, 25), $"ESPACIO = lanzar beat | Energia: {_energy:0} | Combo: {_combo}");
+    }
+    #endregion
+
+    #region Public Methods
     public void PerformBeat()
     {
-        if (selectedBeat == null)
+        if (_selectedBeat == null)
         {
             Debug.LogWarning("GhostDJ: falta asignar Selected Beart.");
             return;
         }
 
-        if (energy < 10f)
+        if (_energy < 10f)
         {
             Debug.Log("GhostDJ: no hay energia suficiente");
             return;
         }
 
-        if (selectedBeat.Cast())
+        if (_selectedBeat.Cast())
         {
-            energy -= 10f;
-            combo++;
-            Debug.Log($"Beat lanzado. Combo: {combo} | Energia: {energy}");
+            _energy -= 10f;
+            _combo++;
+            Debug.Log($"Beat lanzado. Combo: {_combo} | Energia: {_energy}");
         }
     }
-
-    private void OnGUI()
-    {
-        GUI.Label(new Rect(20, 20, 380, 25), $"ESPACIO = lanzar beat | Energia: {energy:0} | Combo: {combo}");
-    }
-
-
+    #endregion
 }

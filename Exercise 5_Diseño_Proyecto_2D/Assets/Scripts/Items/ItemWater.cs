@@ -1,12 +1,11 @@
 using UnityEngine;
 
-
 [RequireComponent(typeof(Collider2D))]
 public class ItemWater : Item
 {
     #region Properties
-    [SerializeField, Min(0f)] private float energyPenalty = 10f;
-    [SerializeField, Min(0f)] private float wetDuration = 4f;
+    [SerializeField, Min(0f)] private float _energyPenalty = 10f;
+    [SerializeField, Min(0f)] private float _wetDuration = 4f;
     #endregion
 
     #region Unity Callbacks
@@ -23,16 +22,15 @@ public class ItemWater : Item
         PlayerStatus status = other.GetComponentInParent<PlayerStatus>();
         PlayerEnergy energy = other.GetComponentInParent<PlayerEnergy>();
 
-
         if (status == null && energy == null && !other.CompareTag("Player"))
             return;
 
         if (status != null)
-            status.Wet(wetDuration);
+            status.Wet(_wetDuration);
 
         if (energy != null)
-                energy.ReduceEnergy(energyPenalty);
-        
+            energy.ReduceEnergy(_energyPenalty);
+
         Collected();
     }
     #endregion

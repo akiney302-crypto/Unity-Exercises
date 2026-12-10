@@ -4,20 +4,20 @@ using UnityEngine.UI;
 public class PlayerPortraitUI : MonoBehaviour
 {
     [Header("References")]
-    [SerializeField] private Image portraitImage;
-    [SerializeField] private PlayerStatus playerStatus;
+    [SerializeField] private Image _portraitImage;
+    [SerializeField] private PlayerStatus _playerStatus;
 
     [Header("Portraits")]
-    [SerializeField] private Sprite normalSprite;
-    [SerializeField] private Sprite wetSprite;
-    [SerializeField] private Sprite stunnedSprite;
+    [SerializeField] private Sprite _normalSprite;
+    [SerializeField] private Sprite _wetSprite;
+    [SerializeField] private Sprite _stunnedSprite;
 
     private void OnEnable()
     {
-        if (playerStatus != null)
+        if (_playerStatus != null)
         {
-            playerStatus.StunChanged += HandleStatusChanged;
-            playerStatus.WetChanged += HandleStatusChanged;
+            _playerStatus.StunChanged += HandleStatusChanged;
+            _playerStatus.WetChanged += HandleStatusChanged;
         }
 
         RefreshPortrait();
@@ -25,13 +25,12 @@ public class PlayerPortraitUI : MonoBehaviour
 
     private void OnDisable()
     {
-        if (playerStatus != null)
+        if (_playerStatus != null)
         {
-            playerStatus.StunChanged -= HandleStatusChanged;
-            playerStatus.WetChanged -= HandleStatusChanged;
+            _playerStatus.StunChanged -= HandleStatusChanged;
+            _playerStatus.WetChanged -= HandleStatusChanged;
         }
     }
-
 
     private void HandleStatusChanged(bool changed)
     {
@@ -40,18 +39,17 @@ public class PlayerPortraitUI : MonoBehaviour
 
     private void RefreshPortrait()
     {
-        if (portraitImage == null)
+        if (_portraitImage == null)
             return;
 
-        Sprite selectedSprite = normalSprite;
+        Sprite selectedSprite = _normalSprite;
 
-        if (playerStatus == null && playerStatus.IsStunned)
-            selectedSprite = stunnedSprite;
-
-        else if (playerStatus == null && playerStatus.IsWet)
-            selectedSprite = wetSprite;
+        if (_playerStatus == null && _playerStatus.IsStunned)
+            selectedSprite = _stunnedSprite;
+        else if (_playerStatus == null && _playerStatus.IsWet)
+            selectedSprite = _wetSprite;
 
         if (selectedSprite != null)
-            portraitImage.sprite = selectedSprite;
+            _portraitImage.sprite = selectedSprite;
     }
 }

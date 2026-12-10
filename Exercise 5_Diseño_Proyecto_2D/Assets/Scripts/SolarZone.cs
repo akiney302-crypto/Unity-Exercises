@@ -1,17 +1,16 @@
 using UnityEngine;
 
-
 [RequireComponent(typeof(Collider2D))]
 public class SolarZone : MonoBehaviour
 {
-    [SerializeField, Min(0f)] private float rechargePerSecond = 8f;
+    [SerializeField, Min(0f)] private float _rechargePerSecond = 8f;
 
-    private Collider2D zoneCollider;
+    private Collider2D _zoneCollider;
 
     private void Awake()
     {
-        zoneCollider = GetComponent<Collider2D>();
-        zoneCollider.isTrigger = true;
+        _zoneCollider = GetComponent<Collider2D>();
+        _zoneCollider.isTrigger = true;
     }
 
     private void OnTriggerStay2D(Collider2D other)
@@ -21,6 +20,6 @@ public class SolarZone : MonoBehaviour
         if (energy == null)
             return;
 
-        energy.AddEnergy(rechargePerSecond * Time.deltaTime);
+        energy.AddEnergy(_rechargePerSecond * Time.deltaTime);
     }
 }

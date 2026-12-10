@@ -1,16 +1,14 @@
 using UnityEngine;
-using UnityEngine.Serialization;
 
 [RequireComponent(typeof(Rigidbody2D))]
 [RequireComponent(typeof(Collider2D))]
-
 public class ItemPebble : Item
 {
     #region Properties
     [Header("Impact")]
-    [SerializeField, Min(0f)] private float impactForce = 10f;
-    [SerializeField, Min(0f)] private float stunDuration = 1f;
-    [SerializeField, Min(0f)] private float stompHeightThreshold = 10f;
+    [SerializeField, Min(0f)] private float _impactForce = 10f;
+    [SerializeField, Min(0f)] private float _stunDuration = 1f;
+    [SerializeField, Min(0f)] private float _stompHeightThreshold = 10f;
 
     [Header("Size")]
     [SerializeField, Min(0.01f)] private float _minPebbleSize = 0.8f;
@@ -19,7 +17,7 @@ public class ItemPebble : Item
     [Header("Movement")]
     [SerializeField, Min(0f)] private float _horizontalSpeed = 2f;
 
-    private Rigidbody2D rb;
+    private Rigidbody2D _rb;
     private Vector3 _baseScale;
     private float _sizeMultiplier = 1f;
     private float _horizontalDirection;
@@ -29,7 +27,7 @@ public class ItemPebble : Item
     #region Unity Callbacks
     private void Awake()
     {
-        rb = GetComponent<Rigidbody2D>();
+        _rb = GetComponent<Rigidbody2D>();
         _baseScale = transform.localScale;
     }
 
@@ -47,10 +45,10 @@ public class ItemPebble : Item
             TryStartRolling(collision);
             return;
         }
-        if(other.CompareTag("Wall") && _hasLanded)
+        if (other.CompareTag("Wall") && _hasLanded)
         {
             _horizontalDirection *= -1f;
-            rb.linearVelocity = new Vector2(_horizontalDirection * _horizontalSpeed, rb.linearVelocity.y);
+            _rb.linearVelocity = new Vector2(_horizontalDirection * _horizontalSpeed, _rb.linearVelocity.y);
         }
 
         PlayerStatus playerStatus = other.GetComponentInParent<PlayerStatus>();
@@ -60,7 +58,7 @@ public class ItemPebble : Item
         if (playerStatus == null && playerWings == null && !other.CompareTag("Player"))
             return;
 
-        bool playerIsAbove = playerRb != null && playerRb.position.y > rb.position.y + stompHeightThreshold;
+        bool playerIsAbove = playerRb != null && playerRb.position.y > _rb.position.y + _stompHeightThreshold;
         bool playerIsFalling = playerRb != null && playerRb.linearVelocity.y <= 0f;
         {
             if (playerIsAbove && playerIsFalling)
@@ -69,32 +67,26 @@ public class ItemPebble : Item
                 return;
             }
 
-
             if (playerWings != null && playerWings.IsFlying && playerRb != null)
-            {
-                playerRb.AddForce(Vector2.down * impactForce * _sizeMultiplier, ForceMode2D.Impulse);
-            }
-            
+                playerRb.AddForce(Vector2.down * _impactForce * _sizeMultiplier, ForceMode2D.Impulse);
+
             if (playerStatus != null)
-                playerStatus.Stun(stunDuration * _sizeMultiplier);
-            
+                playerStatus.Stun(_stunDuration * _sizeMultiplier);
+
             Collected();
         }
-
-
     }
     #endregion
 
     #region Public Methods
     public void SetSize()
     {
-        float minSize=Mathf.Min(_minPebbleSize, _maxPebbleSize);
-        float maxSize=Mathf.Max(_minPebbleSize, _maxPebbleSize);
+        float minSize = Mathf.Min(_minPebbleSize, _maxPebbleSize);
+        float maxSize = Mathf.Max(_minPebbleSize, _maxPebbleSize);
 
         _sizeMultiplier = Random.Range(minSize, maxSize);
         transform.localScale = _baseScale * _sizeMultiplier;
     }
-
     #endregion
 
     #region Private Methods
@@ -109,14 +101,12 @@ public class ItemPebble : Item
             {
                 _hasLanded = true;
                 _horizontalDirection = Random.value < 0.5f ? -1f : 1f;
-                rb.linearVelocity = new Vector2(_horizontalDirection * _horizontalSpeed, rb.linearVelocity.y);
+                _rb.linearVelocity = new Vector2(_horizontalDirection * _horizontalSpeed, _rb.linearVelocity.y);
                 return;
             }
         }
     }
     #endregion
-
-
 }
 
 

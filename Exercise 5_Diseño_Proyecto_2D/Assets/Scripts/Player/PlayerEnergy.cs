@@ -6,16 +6,16 @@ public class PlayerEnergy : MonoBehaviour
     public event Action<float, float> EnergyChanged;
 
     [Header("Energy")]
-    [SerializeField, Min(1f)] private float maxEnergy = 100f;
-    [SerializeField, Min(0f)] private float startingEnergy = 100f;
+    [SerializeField, Min(1f)] private float _maxEnergy = 100f;
+    [SerializeField, Min(0f)] private float _startingEnergy = 100f;
 
     public float CurrentEnergy { get; private set; }
-    public float MaxEnergy => maxEnergy;
+    public float MaxEnergy => _maxEnergy;
 
     private void Awake()
     {
-        maxEnergy = Mathf.Max(1f, maxEnergy);
-        CurrentEnergy = Mathf.Clamp(startingEnergy, 0f, maxEnergy);
+        _maxEnergy = Mathf.Max(1f, _maxEnergy);
+        CurrentEnergy = Mathf.Clamp(_startingEnergy, 0f, _maxEnergy);
     }
 
     public bool TrySpendEnergy(float amount)
@@ -48,14 +48,12 @@ public class PlayerEnergy : MonoBehaviour
 
     public void SetEnergy(float value)
     {
-        float newValue = Mathf.Clamp(value, 0f, maxEnergy);
+        float newValue = Mathf.Clamp(value, 0f, _maxEnergy);
 
         if (Mathf.Approximately(newValue, CurrentEnergy))
             return;
 
         CurrentEnergy = newValue;
-        EnergyChanged?.Invoke(CurrentEnergy, maxEnergy);
+        EnergyChanged?.Invoke(CurrentEnergy, _maxEnergy);
     }
-
-
 }
