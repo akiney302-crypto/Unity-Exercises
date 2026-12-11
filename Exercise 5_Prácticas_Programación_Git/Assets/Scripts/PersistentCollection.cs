@@ -4,21 +4,18 @@ using UnityEngine.InputSystem;
 
 public class PersistentCollection : MonoBehaviour
 {
-    #region Fields
     private readonly List<GameObject> _spawnedObjects = new List<GameObject>();
-    private readonly List<int> _savedIds = new List<int>();
     private const string SavedDataKey = "CollectionIds";
-    #endregion
+    private const float VelocidadRotacionInicial = 45f;
+    private const float IncrementoVelocidad = 15f;
 
-    #region Properties
     public List<GameObject> Prefabs = new List<GameObject>();
     public Transform StartPoint;
     public float Spacing = 1.0f;
-    #endregion
 
-    #region Unity Callbacks
     private void Start()
     {
+        Debug.Log("Colección: A añade; G guarda; X borra; I inspecciona componentes; B añade auxiliares; M modifica Rotator; V alterna Renderer; C elimina Etiqueta.");
         LoadSavedData();
     }
 
@@ -33,10 +30,18 @@ public class PersistentCollection : MonoBehaviour
             SaveData();
         if (Keyboard.current.xKey.wasPressedThisFrame)
             DeleteData();
+        if (Keyboard.current.iKey.wasPressedThisFrame)
+            InspectLastObject();
+        if (Keyboard.current.bKey.wasPressedThisFrame)
+            AddOrConfigureComponents();
+        if (Keyboard.current.mKey.wasPressedThisFrame)
+            ModifyRotationSpeed();
+        if (Keyboard.current.vKey.wasPressedThisFrame)
+            ToggleRenderers();
+        if (Keyboard.current.cKey.wasPressedThisFrame)
+            RemoveEtiqueta();
     }
-    #endregion
 
-    #region Private Methods
     private void SpawnObject()
     {
         if (Prefabs == null || Prefabs.Count == 0)
@@ -47,18 +52,9 @@ public class PersistentCollection : MonoBehaviour
 
         int index = _spawnedObjects.Count % Prefabs.Count;
         GameObject prefab = Prefabs[index];
-
         if (prefab == null)
         {
-            Debug.LogWarning("No se encontró el prefab.");
-            return;
-        }
-
-        ElementsCollection data = prefab.GetComponent<ElementsCollection>();
-
-        if (data == null)
-        {
-            Debug.LogWarning("El prefab no tiene el componente ElementoColeccion.");
+            Debug.LogWarning("El prefab seleccionado está vacío.");
             return;
         }
 
@@ -76,7 +72,6 @@ public class PersistentCollection : MonoBehaviour
                 continue;
 
             ElementsCollection data = prefab.GetComponent<ElementsCollection>();
-
             if (data != null && data.Id == id)
                 return CreateInstance(prefab);
         }
@@ -96,30 +91,35 @@ public class PersistentCollection : MonoBehaviour
         Vector3 position = StartPoint.position + Vector3.right * (_spawnedObjects.Count * Spacing);
         GameObject newObject = Instantiate(prefab, position, Quaternion.identity);
         ElementsCollection data = newObject.GetComponent<ElementsCollection>();
-
         if (data == null)
         {
-            Debug.LogWarning("El prefab instanciado no tiene el componente ElementoColeccion.");
+            Debug.LogWarning("El prefab instanciado no tiene ElementsCollection; se elimina la instancia incompleta.");
             Destroy(newObject);
             return false;
         }
 
-        Debug.Log("Añadido: " + data.Name + " con ID: " + data.Id);
         _spawnedObjects.Add(newObject);
-        _savedIds.Add(data.Id);
+        Debug.Log("Añadido: " + data.Name + " con ID: " + data.Id);
         return true;
     }
 
     private void SaveData()
     {
         SavedData savedData = new SavedData();
-        savedData.Ids = new List<int>(_savedIds);
-        string json = JsonUtility.ToJson(savedData);
+        foreach (GameObject item in _spawnedObjects)
+        {
+            if (item == null)
+                continue;
 
+            ElementsCollection data = item.GetComponent<ElementsCollection>();
+            if (data != null)
+                savedData.Ids.Add(data.Id);
+        }
+
+        string json = JsonUtility.ToJson(savedData);
         PlayerPrefs.SetString(SavedDataKey, json);
         PlayerPrefs.Save();
-
-        Debug.Log("Colección guardada.");
+        Debug.Log("Colección guardada: " + savedData.Ids.Count + " elementos.");
     }
 
     private void LoadSavedData()
@@ -131,7 +131,6 @@ public class PersistentCollection : MonoBehaviour
         }
 
         string json = PlayerPrefs.GetString(SavedDataKey);
-
         if (string.IsNullOrEmpty(json))
         {
             Debug.LogWarning("Los datos guardados están vacíos.");
@@ -139,7 +138,6 @@ public class PersistentCollection : MonoBehaviour
         }
 
         SavedData savedData = JsonUtility.FromJson<SavedData>(json);
-
         if (savedData == null || savedData.Ids == null)
         {
             Debug.LogWarning("Error al cargar los datos guardados.");
@@ -152,21 +150,119 @@ public class PersistentCollection : MonoBehaviour
         Debug.Log("Colección cargada.");
     }
 
+    private void InspectLastObject()
+    {
+        if (!TryGetLastObject(out GameObject item))
+            return;
+
+        Behaviour[] components = item.GetComponents<Behaviour>();
+        Debug.Log(item.name + " tiene " + components.Length + " componentes Behaviour en este objeto.");
+        foreach (Behaviour component in components)
+            Debug.Log("Componente: " + component.GetType().Name + " (" + (component.enabled ? "activo" : "inactivo") + ")");
+
+        Renderer[] renderers = item.GetComponentsInChildren<Renderer>(true);
+        Debug.Log("Renderers encontrados en el objeto y sus hijos: " + renderers.Length + ".");
+    }
+
+    private void AddOrConfigureComponents()
+    {
+        if (!TryGetLastObject(out GameObject item))
+            return;
+
+        EtiquetaRuntime etiqueta = item.GetComponent<EtiquetaRuntime>();
+        if (etiqueta == null)
+            etiqueta = item.AddComponent<EtiquetaRuntime>();
+        ElementsCollection data = item.GetComponent<ElementsCollection>();
+        etiqueta.Configurar("Colección: " + (data != null ? data.Name : item.name));
+
+        Rotator rotator = item.GetComponent<Rotator>();
+        if (rotator == null)
+            rotator = item.AddComponent<Rotator>();
+        rotator.RotationSpeed = VelocidadRotacionInicial;
+        Debug.Log("Etiqueta y Rotator añadidos/configurados en " + item.name + ".");
+    }
+
+    private void ModifyRotationSpeed()
+    {
+        if (!TryGetLastObject(out GameObject item))
+            return;
+
+        Rotator rotator = item.GetComponent<Rotator>();
+        if (rotator == null)
+        {
+            Debug.Log("El último elemento no tiene Rotator. Pulsa B para añadirlo.");
+            return;
+        }
+
+        rotator.RotationSpeed += IncrementoVelocidad;
+        Debug.Log("Velocidad de rotación: " + rotator.RotationSpeed + " grados/s.");
+    }
+
+    private void ToggleRenderers()
+    {
+        if (!TryGetLastObject(out GameObject item))
+            return;
+
+        Renderer[] renderers = item.GetComponentsInChildren<Renderer>(true);
+        if (renderers.Length == 0)
+        {
+            Debug.LogWarning("El elemento no tiene Renderer en su jerarquía.");
+            return;
+        }
+
+        bool activar = !renderers[0].enabled;
+        foreach (Renderer renderer in renderers)
+            renderer.enabled = activar;
+        Debug.Log("Renderers " + (activar ? "activados." : "desactivados."));
+    }
+
+    private void RemoveEtiqueta()
+    {
+        if (!TryGetLastObject(out GameObject item))
+            return;
+
+        EtiquetaRuntime etiqueta = item.GetComponent<EtiquetaRuntime>();
+        if (etiqueta == null)
+        {
+            Debug.Log("El último elemento no tiene EtiquetaRuntime.");
+            return;
+        }
+
+        Destroy(etiqueta);
+        Debug.Log("EtiquetaRuntime eliminado; ElementsCollection y el objeto se conservan.");
+    }
+
+    private bool TryGetLastObject(out GameObject item)
+    {
+        for (int i = _spawnedObjects.Count - 1; i >= 0; i--)
+        {
+            if (_spawnedObjects[i] == null)
+            {
+                _spawnedObjects.RemoveAt(i);
+                continue;
+            }
+
+            item = _spawnedObjects[i];
+            return true;
+        }
+
+        item = null;
+        Debug.LogWarning("Primero añade o carga un elemento.");
+        return false;
+    }
+
     private void DeleteData()
     {
         PlayerPrefs.DeleteKey(SavedDataKey);
         PlayerPrefs.Save();
 
-        foreach (GameObject spawnedObject in _spawnedObjects)
+        foreach (GameObject item in _spawnedObjects)
         {
-            if (spawnedObject != null)
-                Destroy(spawnedObject);
+            if (item != null)
+                Destroy(item);
         }
 
         _spawnedObjects.Clear();
-        _savedIds.Clear();
-
         Debug.Log("Colección borrada.");
     }
-    #endregion
 }
